@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "errors": [],
+  "scryptfile": "stake.scrypt",
+  "sourceMapFile": "stake.scrypt.map",
+  "ctxMethods": [
+    "settle",
+    "reclaim"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "bsv-trust-market",
+  "version": "1.0.0",
+  "description": "Liquid reputation system on BSV — assertions backed and challenged by sats",
+  "dependencies": {
+    "@types/node": "^25.3.0",
+    "scrypt-ts": "^1.3.37",
+    "typescript": "^5.3.3"
+  }
+}

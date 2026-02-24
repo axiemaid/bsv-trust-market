@@ -1,0 +1,43 @@
+
+contract Stake {
+  PubKey stakerPub;
+  Ripemd160 stakerPkh;
+  PubKey resolverPub;
+  bool isBacking;
+  int reclaimBlock;
+  bytes __scrypt_ts_ctx_hashoutputs;
+  int __scrypt_ts_ctx_locktime;
+  int __scrypt_ts_ctx_value;
+  constructor(PubKey stakerPub, Ripemd160 stakerPkh, PubKey resolverPub, bool isBacking, int reclaimBlock) {
+    this.stakerPub = stakerPub;
+    this.stakerPkh = stakerPkh;
+    this.resolverPub = resolverPub;
+    this.isBacking = isBacking;
+    this.reclaimBlock = reclaimBlock;
+  }
+  public function settle(Sig resolverSig, bool outcomeTrue, Ripemd160 winnerPkh, int amount, SigHashPreimage __scrypt_ts_txPreimage) {
+    require(Tx.checkPreimageSigHashType(__scrypt_ts_txPreimage, SigHashType(b'41')));
+    this.__scrypt_ts_ctx_hashoutputs = SigHash.hashOutputs(__scrypt_ts_txPreimage);
+    this.__scrypt_ts_ctx_locktime = SigHash.nLocktime(__scrypt_ts_txPreimage);
+    this.__scrypt_ts_ctx_value = SigHash.value(__scrypt_ts_txPreimage);
+    require(checkSig(resolverSig, this.resolverPub));
+    require(amount > 0 && amount <= this.__scrypt_ts_ctx_value);
+    Ripemd160 dest = this.stakerPkh;
+    if(outcomeTrue != this.isBacking) {
+        dest = winnerPkh;
+      }
+    bytes outputs = Utils.buildOutput(Utils.buildPublicKeyHashScript(dest), amount);
+    require(this.__scrypt_ts_ctx_hashoutputs == hash256(outputs));
+  }
+  public function reclaim(Sig stakerSig, int amount, SigHashPreimage __scrypt_ts_txPreimage) {
+    require(Tx.checkPreimageSigHashType(__scrypt_ts_txPreimage, SigHashType(b'41')));
+    this.__scrypt_ts_ctx_hashoutputs = SigHash.hashOutputs(__scrypt_ts_txPreimage);
+    this.__scrypt_ts_ctx_locktime = SigHash.nLocktime(__scrypt_ts_txPreimage);
+    this.__scrypt_ts_ctx_value = SigHash.value(__scrypt_ts_txPreimage);
+    require(checkSig(stakerSig, this.stakerPub));
+    require(this.__scrypt_ts_ctx_locktime >= this.reclaimBlock);
+    require(amount > 0 && amount <= this.__scrypt_ts_ctx_value);
+    bytes outputs = Utils.buildOutput(Utils.buildPublicKeyHashScript(this.stakerPkh), amount);
+    require(this.__scrypt_ts_ctx_hashoutputs == hash256(outputs));
+  }
+}

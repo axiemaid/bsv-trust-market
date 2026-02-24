@@ -1,0 +1,7 @@
+node_modules/
+dist/
+state.json
+wallet.json
+wallet2.json
+resolver.json
+stakes/
